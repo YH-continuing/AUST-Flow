@@ -1,0 +1,9 @@
+dist/
+bin/
+obj/
+*.user
+*.suo
+*.log
+*.dat
+config.xml
+.vs/
