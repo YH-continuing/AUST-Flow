@@ -14,7 +14,7 @@ namespace AUSTFlow
     {
         private readonly AppConfig _config;
         private readonly NetworkMonitor _monitor;
-        private readonly bool _startInBackground;
+        private bool _allowShowForm;
         private float _dpiScale = 1.0f;
 
         // 状态区控件
@@ -59,7 +59,7 @@ namespace AUSTFlow
 
         public MainForm(bool startInBackground)
         {
-            _startInBackground = startInBackground;
+            _allowShowForm = !startInBackground;
             _config = ConfigManager.LoadConfig();
             string password = ConfigManager.LoadPassword();
 
@@ -70,6 +70,12 @@ namespace AUSTFlow
 
             InitializeUi(password);
             InitializeTray();
+
+            if (startInBackground)
+            {
+                ShowInTaskbar = false;
+                WindowState = FormWindowState.Minimized;
+            }
 
             _monitor = new NetworkMonitor(_config, password);
             _monitor.StateChanged += OnMonitorStateChanged;
@@ -85,9 +91,9 @@ namespace AUSTFlow
 
         protected override void SetVisibleCore(bool value)
         {
-            if (_startInBackground && !IsHandleCreated)
+            if (!_allowShowForm)
             {
-                CreateHandle();
+                if (!IsHandleCreated) CreateHandle();
                 value = false;
             }
             base.SetVisibleCore(value);
@@ -739,6 +745,8 @@ namespace AUSTFlow
 
         private void ShowAndActivate()
         {
+            _allowShowForm = true;
+            ShowInTaskbar = true;
             Show();
             WindowState = FormWindowState.Normal;
             Activate();

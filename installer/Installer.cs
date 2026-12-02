@@ -13,7 +13,7 @@ namespace AUSTFlowInstaller
     internal static class Program
     {
         public const string AppName = "AUST-Flow";
-        public const string AppVersion = "2.1.0";
+        public const string AppVersion = "2.1.1";
         public const string Publisher = "AUST-Flow Open Source";
         public const string UninstallRegKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AUST-Flow";
         public const string RunRegKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
