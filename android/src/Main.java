@@ -27,7 +27,9 @@ public class Main extends Activity {
     String saved="";
     Button primary;
     TextView accountLine,strategyLine,modeHint;
-    Dialog editor;
+    Dialog editor,policyDialog;
+    TextView policyHelp;
+    boolean fromAccount;
     ScrollView form;
     boolean hasStrategy;
     final Handler handler=new Handler(Looper.getMainLooper());
@@ -40,7 +42,7 @@ public class Main extends Activity {
             badge.setText("●  "+HomeState.mode(running,web,site,Guard.continuous));
             badge.setTextColor(running?0xff89f1cb:0xffd5e8e5);
             status.setText(HomeState.heading(raw,fresh,has));
-            summary.setText(fresh?(has?"开启后，仅在学生网下自动认证。":"添加账号，连接学生网后即可登录。"):Guard.detail);
+            summary.setText(fresh?(has?"仅在学生网下认证，开启后持续守护。":"添加账号，连接学生网后即可登录。"):Guard.detail);
             primary.setText(HomeState.action(running,web,has));
             manual.setVisibility(!web&&Guard.SKIPPED.equals(raw)&&has?View.VISIBLE:View.GONE);
             stop.setVisibility(web?View.VISIBLE:View.GONE);
@@ -59,23 +61,85 @@ public class Main extends Activity {
             id.setText(data==null?"":data.getString("id"));
             pass.setText(data==null?"":data.getString("pass"));
             route.setSelection(data==null?0:data.getInt("route"));
-            hasStrategy=data!=null&&data.has("skip");
+            SharedPreferences prefs=Vault.prefs(this);
+            hasStrategy=data!=null?data.has("skip"):prefs.contains("draftSkip");
             mode.clearCheck();
-            if(hasStrategy)mode.check(data.optBoolean("skip")?skip.getId():priority.getId());
-            auto.setChecked(data!=null&&data.optBoolean("auto"));
+            if(hasStrategy){
+                boolean useSkip=data==null?prefs.getBoolean("draftSkip",false):data.optBoolean("skip");
+                mode.check(useSkip?skip.getId():priority.getId());
+            }
+            auto.setChecked(data==null?prefs.getBoolean("draftAuto",false):data.optBoolean("auto"));
         }catch(Exception e){
             saved="";id.setText("");pass.setText("");hasStrategy=false;
             mode.clearCheck();toast("无法读取旧账号，请重新设置");
         }
         updateAccount();
     }
-    void editAccount(boolean strategy){
+    void editAccount(){
         refreshFields();
         if(Guard.running&&!Guard.web)auto.setChecked(Guard.continuous);
         editor.show();
-        editor.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels,dp(520)),-2);
-
-        form.post(()->form.scrollTo(0,strategy&&!saved.isEmpty()?mode.getTop()-dp(60):0));
+        editor.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(24),dp(520)),-2);
+        form.post(()->form.scrollTo(0,0));
+    }
+    void editPolicy(boolean onboarding){
+        fromAccount=onboarding;
+        if(!onboarding)refreshFields();
+        policyHelp.setText(onboarding?"选择策略后返回账号确认。":saved.isEmpty()?"可先保存偏好，添加账号后生效。":
+            Guard.running&&Guard.web?"保存偏好不会退出网页模式。":
+            Guard.running?"保存后更新当前守护。关闭开关会停止守护，不会注销。":"保存后可在首页开启直连。");
+        policyDialog.show();
+        policyDialog.getWindow().setLayout(Math.min(getResources().getDisplayMetrics().widthPixels-dp(24),dp(520)),-2);
+    }
+    void applyPolicy(){
+        if(mode.getCheckedRadioButtonId()==-1){toast("请选择校园网离线时的处理方式");return;}
+        if(fromAccount){
+            policyDialog.dismiss();
+            begin();
+            return;
+        }
+        try {
+            boolean enabled=auto.isChecked(),useSkip=skip.isChecked();
+            JSONObject data=Vault.read(this);
+            if(data==null){
+                Vault.prefs(this).edit().putBoolean("draftSkip",useSkip).putBoolean("draftAuto",enabled).apply();
+            }else{
+                Vault.save(this,data.put("auto",enabled).put("skip",useSkip));
+                if(Guard.running&&!Guard.web&&!enabled)stopGuard();
+            }
+            policyDialog.dismiss();
+            toast("已保存重连策略");
+        }catch(Exception e){toast("无法保存策略，请检查账号设置");}
+    }
+    void background(){
+        new AlertDialog.Builder(this).setTitle("后台运行")
+            .setItems(new String[]{"后台锁定　·　最近任务","通知与省电设置"},(d,i)->{
+                if(i==0)lockGuide();
+                else new AlertDialog.Builder(this).setTitle("通知与省电设置")
+                    .setMessage("允许通知和后台运行。如守护经常中断，请在电池设置中选择「无限制」。手机重启或强行停止后需重新开启守护。")
+                    .setPositiveButton("应用信息",(a,w)->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName()))))
+                    .setNegativeButton("关闭",null).show();
+            }).setNegativeButton("关闭",null).show();
+    }
+    void lockGuide(){
+        LinearLayout panel=new LinearLayout(this);panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding(dp(22),dp(8),dp(22),dp(16));
+        label(panel,"手机品牌（可切换）",14,muted,false,0);
+        Spinner brands=new Spinner(this);
+        brands.setAdapter(new ArrayAdapter<String>(this,android.R.layout.simple_spinner_dropdown_item,LockGuide.names));
+        brands.setMinimumHeight(dp(48));add(panel,brands,4);
+        int selected=LockGuide.match(Build.BRAND,Build.MANUFACTURER);
+        brands.setSelection(selected);
+        label(panel,"1   从屏幕底部上滑停顿，或点最近任务键。",15,ink,false,12);
+        TextView steps=label(panel,"2   "+LockGuide.steps[selected],15,ink,false,12);
+        brands.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener(){
+            public void onItemSelected(AdapterView<?> a,View v,int i,long rowId){steps.setText("2   "+LockGuide.steps[i]);}
+            public void onNothingSelected(AdapterView<?> a){}
+        });
+        label(panel,"3   查看卡片是否出现锁标记，或菜单是否变成「解锁」「停止保持打开」。",15,ink,false,12);
+        label(panel,"不同系统版本入口可能不同。若没有锁定选项，可改用后台运行权限。锁定可减少一键清理的影响，无法保证一直运行。",13,muted,false,16);
+        ScrollView list=new ScrollView(this);list.addView(panel);
+        new AlertDialog.Builder(this).setTitle("后台锁定").setView(list).setPositiveButton("知道了",null).show();
     }
     void otherModes(){
         new AlertDialog.Builder(this).setTitle("网页登录")
@@ -156,7 +220,8 @@ public class Main extends Activity {
         summary=label(hero,"",14,0xffcce6e2,false,5);
         primary=button(hero,"",false,v->{
             if(Guard.running&&!Guard.web)stopGuard();
-            else if(saved.isEmpty()||!hasStrategy)editAccount(false);
+            else if(saved.isEmpty())editAccount();
+            else if(!hasStrategy)editPolicy(false);
             else resumeSaved();
         });
         primary.setBackground(bg(0xffadf4d5,16));primary.setTextColor(ink);primary.setTypeface(Typeface.DEFAULT_BOLD);
@@ -180,8 +245,8 @@ public class Main extends Activity {
         stop=button(hero,"停止网页守护",false,v->stopGuard());
         modeHint=label(root,"",13,muted,false,10);modeHint.setGravity(Gravity.CENTER);
         LinearLayout personal=group();
-        accountLine=row(personal,1,"账号","",v->editAccount(false));line(personal);
-        strategyLine=row(personal,2,"重连策略","",v->editAccount(true));
+        accountLine=row(personal,1,"账号","",v->editAccount());line(personal);
+        strategyLine=row(personal,2,"重连策略","",v->editPolicy(false));
         LinearLayout tools=group();
         row(tools,0,"Wi-Fi 设置","AUST_Student",v->startActivity(new Intent(Settings.ACTION_WIFI_SETTINGS)));line(tools);
         row(tools,3,"网页登录","校方页面 / Chrome",v->otherModes());line(tools);
@@ -190,11 +255,14 @@ public class Main extends Activity {
         editor.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
         editor.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         editor.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        editor.getWindow().setElevation(0f);
         form=new ScrollView(this);editor.setContentView(form);
+        form.setClipToOutline(true);form.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        form.setVerticalScrollBarEnabled(false);
         LinearLayout b=new LinearLayout(this);b.setOrientation(LinearLayout.VERTICAL);b.setPadding(dp(22),dp(20),dp(22),dp(20));
         b.setFocusableInTouchMode(true);form.setBackground(bg(Color.WHITE,24));form.addView(b);
         editor.setOnDismissListener(d->refreshFields());
-        label(b,"账号与自动重连",21,ink,true,0);
+        label(b,"校园网账号",21,ink,true,0);
         label(b,"保存会切换至应用直连。",13,muted,false,4);
         label(b,"认证出口",15,ink,true,14);
         route=new Spinner(this);
@@ -206,20 +274,30 @@ public class Main extends Activity {
         label(b,"密码",15,ink,true,14);
         pass=field(b,"校园网密码或访客密码",InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_PASSWORD);
         pass.setTransformationMethod(android.text.method.PasswordTransformationMethod.getInstance());
-        auto=new Switch(this);auto.setChecked(false);auto.setText("保存后自动重连");auto.setTextColor(ink);
-        auto.setTextSize(16);auto.setMinHeight(dp(48));add(b,auto,10);
-        label(b,"关闭时只检测一次。",13,muted,false,0);
-        label(b,"校园网离线时",15,ink,true,16);
-        mode=new RadioGroup(this);add(b,mode,4);
+        policyDialog=new Dialog(this,android.R.style.Theme_Material_Light_Dialog_NoActionBar);
+        policyDialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        policyDialog.getWindow().setElevation(0f);
+        ScrollView policyScroll=new ScrollView(this);policyScroll.setBackground(bg(Color.WHITE,24));
+        policyScroll.setClipToOutline(true);policyDialog.setContentView(policyScroll);
+        LinearLayout options=new LinearLayout(this);options.setOrientation(LinearLayout.VERTICAL);
+        options.setPadding(dp(22),dp(20),dp(22),dp(22));policyScroll.addView(options);
+        label(options,"重连策略",21,ink,true,0);
+        policyHelp=label(options,"",13,muted,false,6);
+        auto=new Switch(this);auto.setText("后台自动重连");auto.setTextColor(ink);
+        auto.setTextSize(16);auto.setMinHeight(dp(48));add(options,auto,10);
+        label(options,"开启后约每 30 秒检查一次。关闭时，保存账号只检测一次。",13,muted,false,0);
+        label(options,"校园网离线时",15,ink,true,16);
+        mode=new RadioGroup(this);add(options,mode,4);
         skip=option("已有网络可用时跳过认证");
         priority=option("网关离线就重连（即使系统显示有网）");
+        button(options,"确认策略",true,v->applyPolicy());
+        button(options,"取消",false,v->policyDialog.cancel());
+        policyDialog.setOnCancelListener(d->{if(fromAccount)mode.clearCheck();});
+        policyDialog.setOnDismissListener(d->{if(!fromAccount)refreshFields();});
         label(b,"仅连接 AUST_Student 时生效。学校网关使用 HTTP 明文认证，请确认网络可信。",13,muted,false,6);
         connect=button(b,"保存并检测",true,v->begin());
-        row(tools,5,"后台运行","权限与省电",v->new AlertDialog.Builder(this)
-            .setTitle("如何减少后台中断")
-            .setMessage("在应用信息中允许通知，将电池策略设为「无限制」或「允许后台运行」。若手机支持，可在最近任务中锁定本应用，减少一键清理的影响。\n\n系统仍可能停止服务。重启或强行停止后，请重新开启守护。")
-            .setNegativeButton("关闭",null).setPositiveButton("应用信息",(d,w)->startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.parse("package:"+getPackageName())))).show());
-        TextView version=label(root,"AUST-Flow   ·   1.4.0",12,muted,false,18);version.setGravity(Gravity.CENTER);
+        row(tools,5,"后台运行","锁定与省电",v->background());
+        TextView version=label(root,"AUST-Flow   ·   1.4.1",12,muted,false,18);version.setGravity(Gravity.CENTER);
         handleWebIntent(getIntent());
         button(b,"取消",false,v->editor.dismiss());
         Button clearButton=button(b,"清除本机数据",false,v->new AlertDialog.Builder(this).setTitle("清除账号并停止守护？")
@@ -233,7 +311,12 @@ public class Main extends Activity {
                 }catch(Exception ignored){}
                 History.clear(this);Vault.prefs(this).edit().clear().apply();id.setText("");pass.setText("");saved="";mode.clearCheck();auto.setChecked(false);route.setSelection(0);editor.dismiss();
             }).show());
-        clearButton.setTextColor(0xffaa3b32);clearButton.setBackground(bg(0xfffff3f1,14));
+        clearButton.setTextColor(0xffaa3b32);
+        clearButton.setStateListAnimator(null);
+        clearButton.setElevation(0f);clearButton.setTranslationZ(0f);
+        clearButton.setOutlineProvider(null);
+        clearButton.setBackground(new android.graphics.drawable.RippleDrawable(
+            android.content.res.ColorStateList.valueOf(0x20aa3b32),bg(0xfffff3f1,14),bg(Color.WHITE,14)));
         refreshFields();
     }
     void resumeSaved(){
@@ -243,7 +326,7 @@ public class Main extends Activity {
                 return;
             }
             try {
-                if(!chosen())return;
+                if(!hasStrategy){editPolicy(false);return;}
                 JSONObject previous=Vault.read(this);
                 if(previous==null)throw new Exception();
                 if(!clean().equals(previous.getString("id")) || !pass.getText().toString().equals(previous.getString("pass"))
@@ -324,6 +407,7 @@ public class Main extends Activity {
     }
     protected void onPause(){handler.removeCallbacks(render);super.onPause();}
     protected void onDestroy(){
+        if(policyDialog!=null){policyDialog.setOnDismissListener(null);policyDialog.dismiss();}
         if(editor!=null){editor.setOnDismissListener(null);editor.dismiss();}
         super.onDestroy();
     }
@@ -369,19 +453,10 @@ public class Main extends Activity {
         RadioButton r=new RadioButton(this);r.setId(View.generateViewId());r.setText(text);
         r.setMinHeight(dp(48));r.setTextColor(ink);r.setTextSize(15);mode.addView(r);return r;
     }
-    boolean chosen(){
-        if(mode.getCheckedRadioButtonId()!=-1)return true;
-        new AlertDialog.Builder(this).setTitle("校园网离线时如何处理？")
-            .setItems(new String[]{skip.getText().toString(),priority.getText().toString()},(d,i)->{
-                mode.check(i==0?skip.getId():priority.getId());
-                toast("已选择，请再次点击保存或开启守护");
-            }).show();
-        return false;
-    }
     void begin(){
-        if(!chosen())return;
         if(clean().isEmpty()){id.setError("请输入账号");return;}
         if(pass.length()==0){pass.setError("请输入密码");return;}
+        if(mode.getCheckedRadioButtonId()==-1){editPolicy(true);return;}
         if(checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)!=PackageManager.PERMISSION_GRANTED){
             new AlertDialog.Builder(this).setTitle("允许识别校园 Wi-Fi")
                 .setMessage("Android 要求开启定位并允许精确位置才能读取 Wi-Fi 名称。应用仅用它匹配网络，不读取坐标。请选择「使用应用时允许」。")

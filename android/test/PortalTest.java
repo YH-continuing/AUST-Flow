@@ -57,6 +57,14 @@ public class PortalTest {
     assert HomeState.mode(true,false,false,true).equals("自动重连已开启");
     assert HomeState.heading("检测到校园网已在线",false,true).equals("校园网已在线");
     System.out.println("PASS: home actions, status, masking");
+    assert LockGuide.steps.length==LockGuide.names.length;
+    assert LockGuide.match("Redmi","Xiaomi")==0;
+    assert LockGuide.match("OnePlus","OPPO")==1;
+    assert LockGuide.match("iQOO","vivo")==2;
+    assert LockGuide.match("HONOR","Huawei")==3;
+    assert LockGuide.match("unknown","SAMSUNG")==4;
+    assert LockGuide.match("Other",null)==5;
+    System.out.println("PASS: lock guides and fallback");
     int i=0;
     for(String suffix:new String[]{"cmcc","aust","unicom","jzg","guest"}){
         String s=Portal.login("123","a+& %=密",i,"::1");
@@ -82,9 +90,3 @@ public class PortalTest {
     System.out.println("PASS: 5 routes, UTF-8, online/offline, failures and invalid responses");
  }
 }
-
-
-
-
-
-

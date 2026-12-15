@@ -11,7 +11,7 @@ final class History {
     }
     static synchronized void clear(Context c){store(c).edit().clear().apply();}
     static synchronized String read(Context c){
-        return "AUST-Flow 1.4.0  /  Android API "+Build.VERSION.SDK_INT+"\n最近 300 条 · 手机本地时间\n\n"
+        return "AUST-Flow 1.4.1  /  Android API "+Build.VERSION.SDK_INT+"\n最近 300 条 · 手机本地时间\n\n"
             +store(c).getString("lines","暂无记录。请启动守护或保存并检测。");
     }
 }
