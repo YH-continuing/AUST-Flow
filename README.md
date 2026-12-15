@@ -4,11 +4,11 @@
 
 **安徽理工大学校园网登录与掉线重连工具**
 
-[![Android](https://img.shields.io/badge/Android-8.0%2B-00796B?style=flat-square&logo=android&logoColor=white)](https://github.com/YH-continuing/AUST-Flow/releases/tag/android-v1.4.1)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-00796B?style=flat-square&logo=android&logoColor=white)](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1)
 [![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square)](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1)
 [![License](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 
-[**下载 Android APK**](https://github.com/YH-continuing/AUST-Flow/releases/download/android-v1.4.1/AUST-Flow-1.4.1.apk) · [**下载 Windows 安装包**](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-Setup.exe) · [所有版本](https://github.com/YH-continuing/AUST-Flow/releases)
+[**下载 Android APK**](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-1.4.1.apk) · [**下载 Windows 安装包**](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-Setup.exe) · [所有版本](https://github.com/YH-continuing/AUST-Flow/releases)
 
 </div>
 
@@ -16,7 +16,7 @@
 
 | 平台 | 下载 | 使用说明 |
 | --- | --- | --- |
-| Android 8.0 及以上 | [AUST-Flow 1.4.1 APK](https://github.com/YH-continuing/AUST-Flow/releases/download/android-v1.4.1/AUST-Flow-1.4.1.apk) | [安装、权限与后台锁定](android/README.md) |
+| Android 8.0 及以上 | [AUST-Flow 1.4.1 APK](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-1.4.1.apk) | [安装、权限与后台锁定](android/README.md) |
 | Windows 10 / 11 | [2.1.1 安装版](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-Setup.exe) · [便携版](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUSTFlow.exe) | [Windows 快速开始](#快速开始) |
 
 ## 安卓版
@@ -29,7 +29,7 @@
 
 > **安全提示**　学校网关使用 HTTP 明文认证。请核实网络来源，避免在其他服务复用校园网密码。反馈问题时请勿上传账号、密码或未打码的截图。
 
-[安卓发布说明与校验值](https://github.com/YH-continuing/AUST-Flow/releases/tag/android-v1.4.1) · [安卓源码](android/) · [安卓构建说明](android/README.md#windows-构建)
+[双平台发布说明与校验值](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1) · [安卓源码](android/) · [安卓构建说明](android/README.md#windows-构建)
 
 ---
 

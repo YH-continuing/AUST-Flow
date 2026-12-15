@@ -4,7 +4,7 @@
 
 ## 安装与升级
 
-[下载签名 APK](https://github.com/YH-continuing/AUST-Flow/releases/download/android-v1.4.1/AUST-Flow-1.4.1.apk) · [发布说明及 SHA-256](https://github.com/YH-continuing/AUST-Flow/releases/tag/android-v1.4.1)
+[下载签名 APK](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-1.4.1.apk) · [发布说明及 SHA-256](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1)
 
 在手机文件管理器中打开 `AUST-Flow-1.4.1.apk`。如果系统询问，可临时允许该来源安装应用，完成后再关闭权限。已有同签名版本可直接覆盖安装。自行编译的版本若使用其他签名，无法直接覆盖安装。
 
