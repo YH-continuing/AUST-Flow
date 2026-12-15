@@ -2,27 +2,38 @@
 
 # AUST-Flow
 
-**安徽理工大学校园网 · 全出口无感连网守护工具**
+**安徽理工大学校园网登录与掉线重连工具**
 
-*好的基础设施应当像空气一样存在——隐形、克制、永不掉线。*
-
-[![Platform](https://img.shields.io/badge/Platform-Windows%2010%20%2F%2011-0078D6?style=flat-square&logo=windows)](https://github.com/YH-continuing/AUST-Flow)
-[![Framework](https://img.shields.io/badge/.NET-Framework%204.x%20(Zero%20Deps)-512BD4?style=flat-square)](https://github.com/YH-continuing/AUST-Flow)
-[![Gateway](https://img.shields.io/badge/Gateway-Dr.COM%204.3%20(10.255.0.19)-16A34A?style=flat-square)](https://github.com/YH-continuing/AUST-Flow)
-[![Size](https://img.shields.io/badge/Binary-~75%20KB%20Single%20File-0F172A?style=flat-square)](https://github.com/YH-continuing/AUST-Flow/releases)
+[![Android](https://img.shields.io/badge/Android-8.0%2B-00796B?style=flat-square&logo=android&logoColor=white)](https://github.com/YH-continuing/AUST-Flow/releases/tag/android-v1.4.1)
+[![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=flat-square)](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1)
 [![License](https://img.shields.io/badge/License-MIT-2563EB?style=flat-square)](LICENSE)
 
-[立即下载安装包](#-快速开始) · [全出口适配矩阵](#-全出口适配矩阵) · [工作原理](#-架构与状态机) · [安全承诺](#-隐私与安全设计) · [从源码构建](#-从源码构建)
+[**下载 Android APK**](https://github.com/YH-continuing/AUST-Flow/releases/download/android-v1.4.1/AUST-Flow-1.4.1.apk) · [**下载 Windows 安装包**](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-Setup.exe) · [所有版本](https://github.com/YH-continuing/AUST-Flow/releases)
 
 </div>
 
----
+## 选择平台
+
+| 平台 | 下载 | 使用说明 |
+| --- | --- | --- |
+| Android 8.0 及以上 | [AUST-Flow 1.4.1 APK](https://github.com/YH-continuing/AUST-Flow/releases/download/android-v1.4.1/AUST-Flow-1.4.1.apk) | [安装、权限与后台锁定](android/README.md) |
+| Windows 10 / 11 | [2.1.1 安装版](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUST-Flow-Setup.exe) · [便携版](https://github.com/YH-continuing/AUST-Flow/releases/download/v2.1.1/AUSTFlow.exe) | [Windows 快速开始](#快速开始) |
 
 ## 安卓版
 
-[Android 源码、使用与构建说明](android/README.md) · Android 8.0 及以上。支持学生网自动登录、掉线重连、网页登录和本机诊断。以下 Windows 版说明仍适用于桌面客户端。
+1. 连接可信的 `AUST_Student`，安装 APK。允许精确位置并开启系统定位，供安卓识别 Wi-Fi 名称。
+2. 点「设置校园网账号」，选择认证出口，填写账号和密码，点「保存并检测」。
+3. 在「重连策略」打开「后台自动重连」。若手机仍有流量但希望恢复校园网，选「网关离线就重连」。希望优先沿用当前网络时，选「已有网络可用时跳过认证」。
 
-## 设计哲学
+首页会区分「检测到在线」和「自动登录成功」。守护期间约每 30 秒检查一次，系统休眠可能延迟检测。停止守护不会注销当前连接。
+
+> **安全提示**　学校网关使用 HTTP 明文认证。请核实网络来源，避免在其他服务复用校园网密码。反馈问题时请勿上传账号、密码或未打码的截图。
+
+[安卓发布说明与校验值](https://github.com/YH-continuing/AUST-Flow/releases/tag/android-v1.4.1) · [安卓源码](android/) · [安卓构建说明](android/README.md#windows-构建)
+
+---
+
+## Windows 版
 
 在校园网环境中，频繁弹出的认证页、休眠唤醒后的短暂断网、开启系统代理后无法访问 `10.255.0.19` 认证网关、或是多开进程占满托盘，都是极其消耗注意力的日常摩擦。
 
@@ -55,7 +66,7 @@
 
 ### 方式一：安装版（推荐绝大多数用户）
 
-1. 前往 [**Releases**](https://github.com/YH-continuing/AUST-Flow/releases) 页面下载最新的 **`AUST-Flow-Setup.exe`**。
+1. 前往 [**Releases**](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1) 页面下载 **`AUST-Flow-Setup.exe`**。
 2. 双击运行安装向导（默认安装到 `%LocalAppData%\Programs\AUST-Flow`，**无需管理员权限**）：
    - 可自由选择是否创建桌面/开始菜单快捷方式、开启**开机静默自启**。
    - 自动注册 Windows「设置 → 应用 → 已安装的应用」，随时可一键干净卸载。
@@ -63,7 +74,7 @@
 
 ### 方式二：绿色便携版
 
-在 [**Releases**](https://github.com/YH-continuing/AUST-Flow/releases) 下载单文件 **`AUSTFlow.exe`**，放到任意文件夹双击即可运行，无需安装。
+在 [**Releases**](https://github.com/YH-continuing/AUST-Flow/releases/tag/v2.1.1) 下载单文件 **`AUSTFlow.exe`**，放到任意文件夹双击即可运行，无需安装。
 
 ---
 
@@ -91,6 +102,7 @@ flowchart TD
 
 ```text
 AUST-Flow/
+├── android/                 # Android 客户端、测试与独立构建脚本
 ├── src/
 │   ├── Program.cs           # 单实例互斥锁与窗口唤起消息
 │   ├── CarrierProfile.cs    # 全出口（移动/电信/联通/教职工/访客）定义
